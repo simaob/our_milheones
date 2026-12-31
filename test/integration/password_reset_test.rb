@@ -13,10 +13,16 @@ class PasswordResetTest < ActionDispatch::IntegrationTest
     assert_select "input[type=email][name='user[email]']"
   end
 
-  test "an unknown email shows the error on the form" do
-    post user_password_path, params: { user: { email: "nobody@example.com" } }
-    assert_select "#error_explanation li", /Email not found/
-    assert_empty ActionMailer::Base.deliveries
+  test "an unknown email gets the same answer as a known one, and no email" do
+    answers = [ "nobody@example.com", @user.email ].map do |email|
+      post user_password_path, params: { user: { email: email } }
+      assert_redirected_to new_user_session_path
+      flash[:notice]
+    end
+
+    assert_match "If your email address exists in our database", answers.first
+    assert_equal answers.first, answers.last
+    assert_equal [ [ @user.email ] ], ActionMailer::Base.deliveries.map(&:to)
   end
 
   test "requesting a reset emails a link that lets the user set a new password" do

@@ -39,6 +39,8 @@ everyone their share (`prize_won`), and uploading a week's bet proof emails ever
 `config/initializers/rack_attack.rb` sets limits with our gem, [robot_bouncer](https://github.com/simaob/robot_bouncer):
 
 - Sign-ins: in ten minutes, 10 attempts per email from one IP address and 40 in all from that address. Successful ones count too.
+- Password reset emails: 5 requests an hour from one IP address. The page answers the same whether or
+  not the email has an account.
 - Scanners: requests for addresses such as `/.env` or anything ending in `.php` are refused, and three
   in ten minutes refuse that IP address everything for an hour. So never give a page or file such a name.
 
