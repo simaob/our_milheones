@@ -3,6 +3,8 @@ require "test_helper"
 # See config/initializers/rack_attack.rb. The rules are on in every test, but
 # counting needs a cache that keeps something, which the tests' doesn't.
 class RackAttackTest < ActionDispatch::IntegrationTest
+  include ActionMailer::TestHelper
+
   setup do
     @user = users(:two)
     @user.update!(password: "right-password")
@@ -53,6 +55,26 @@ class RackAttackTest < ActionDispatch::IntegrationTest
     assert_response :too_many_requests
   end
 
+  test "the sixth password reset asked for in an hour from one address is refused, and signing in isn't" do
+    5.times { |n| ask_for_reset email: "person#{n}@example.com" }
+    assert_redirected_to new_user_session_path
+
+    assert_no_emails { ask_for_reset }
+    assert_response :too_many_requests
+    ask_for_reset path: "/users/password.json"
+    assert_response :too_many_requests
+
+    get new_user_password_path
+    assert_response :success
+    assert_emails(1) { ask_for_reset from: "203.0.113.6" }
+    sign_in
+    assert_redirected_to root_path
+    reset!
+
+    travel 1.hour
+    assert_emails(1) { ask_for_reset }
+  end
+
   test "an address only scanners ask for is refused, and logged" do
     log = capture_log { get "/.env" }
 
@@ -79,6 +101,10 @@ class RackAttackTest < ActionDispatch::IntegrationTest
   private
     def sign_in(email: @user.email, password: "right-password", from: "127.0.0.1")
       post user_session_path, params: { user: { email: email, password: password } }, env: { "REMOTE_ADDR" => from }
+    end
+
+    def ask_for_reset(email: @user.email, path: user_password_path, from: "127.0.0.1")
+      post path, params: { user: { email: email } }, env: { "REMOTE_ADDR" => from }
     end
 
     def capture_log
