@@ -31,6 +31,8 @@ gem "jquery-rails"
 gem "select2-rails", "~> 3.5"
 
 gem "devise", "~> 5.0"
+# Scanner blocking and the sign-in limits, from our own gem. Updated by hand, from its tags [https://github.com/simaob/robot_bouncer]
+gem "robot_bouncer", github: "simaob/robot_bouncer", tag: "v0.3.0"
 gem "enumerate_it"
 gem "kaminari"
 gem "bootstrap-kaminari-views"

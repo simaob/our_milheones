@@ -14,6 +14,8 @@ updates:
     # remove this rule when that's done.
     - dependency-name: select2-rails
       versions: [">= 4"]
+    # Our own gem, updated by hand from its tags (see the Gemfile)
+    - dependency-name: robot_bouncer
 - package-ecosystem: github-actions
   directory: "/"
   schedule:

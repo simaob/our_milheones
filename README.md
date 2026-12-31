@@ -34,6 +34,17 @@ They can also be run by hand: `bin/rails weeks:new_current_week`, `bin/rails wee
 The other emails are sent when something happens in the app: recording a week's prize emails
 everyone their share (`prize_won`), and uploading a week's bet proof emails everyone (`bets_made`).
 
+## Scanners and sign-in attempts
+
+`config/initializers/rack_attack.rb` sets limits with our gem, [robot_bouncer](https://github.com/simaob/robot_bouncer):
+
+- Sign-ins: in ten minutes, 10 attempts per email from one IP address and 40 in all from that address. Successful ones count too.
+- Scanners: requests for addresses such as `/.env` or anything ending in `.php` are refused, and three
+  in ten minutes refuse that IP address everything for an hour. So never give a page or file such a name.
+
+Each refusal is a `Rack::Attack` line in the log. The counts are in Puma's memory, so to let someone
+back in sooner, restart the app: `bin/kamal app boot`.
+
 ## Deploying (Kamal)
 
 Everything runs on one server: the app container (Puma + Solid Queue behind Thruster),
